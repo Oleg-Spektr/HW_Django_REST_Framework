@@ -48,6 +48,7 @@ class User(AbstractUser):
     def __str__(self):
         return self.email
 
+
 class Payment(models.Model):
     PAYMENT_METHOD_CHOICES = (
         ('cash', 'Наличные'),
@@ -77,8 +78,12 @@ class Payment(models.Model):
     payment_method = models.CharField(
         max_length=20,
         choices=PAYMENT_METHOD_CHOICES,
+        default='transfer',
         verbose_name='Способ оплаты'
     )
+    session_id = models.CharField(max_length=255, verbose_name='ID сессии Stripe', **NULLABLE)
+    payment_link = models.URLField(max_length=500, verbose_name='Ссылка на оплату', **NULLABLE)
+    payment_status = models.CharField(max_length=50, default='unpaid', verbose_name='Статус оплаты')
 
     class Meta:
         verbose_name = 'Платеж'
@@ -86,4 +91,4 @@ class Payment(models.Model):
         ordering = ('-payment_date',)
 
     def __str__(self):
-        return f'{self.user} - {self.amount} ({self.payment_date})'
+        return f'{self.user} - {self.amount} ({self.payment_status})'
