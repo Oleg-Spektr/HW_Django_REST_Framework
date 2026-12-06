@@ -9,6 +9,8 @@ from materials.paginators import MaterialsPagination
 from materials.serializers import CourseSerializer, LessonSerializer
 from users.permissions import IsModer, IsOwner
 
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
 
 class CourseViewSet(viewsets.ModelViewSet):
     serializer_class = CourseSerializer
@@ -79,6 +81,21 @@ class LessonDestroyAPIView(generics.DestroyAPIView):
 
 class SubscriptionAPIView(APIView):
     permission_classes = [IsAuthenticated]
+
+    @swagger_auto_schema(
+        operation_summary='Включение или отключение подписки на курс',
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=['course_id'],
+            properties={
+                'course_id': openapi.Schema(type=openapi.TYPE_INTEGER, description='ID курса'),
+            }
+        ),
+        responses={
+            200: openapi.Response(description='подписка добавлена / подписка удалена'),
+            404: 'Курс не найден',
+        }
+    )
 
     def post(self, request, *args, **kwargs):
         user = request.user

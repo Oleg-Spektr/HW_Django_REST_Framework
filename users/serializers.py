@@ -33,3 +33,17 @@ class UserPublicSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('id', 'email', 'first_name', 'phone', 'city', 'avatar')
+
+
+class PaymentCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payment
+        fields = ('id', 'paid_course', 'amount', 'session_id', 'payment_link', 'payment_status', 'payment_date')
+        read_only_fields = ('id', 'session_id', 'payment_link', 'payment_status', 'payment_date')
+
+    def validate(self, attrs):
+        if not attrs.get('paid_course'):
+            raise serializers.ValidationError({'paid_course': 'Укажите ID оплачиваемого курса.'})
+        if not attrs.get('amount') or attrs.get('amount') <= 0:
+            raise serializers.ValidationError({'amount': 'Сумма оплаты должна быть больше нуля.'})
+        return attrs

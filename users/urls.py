@@ -9,6 +9,8 @@ from users.views import (
     UserUpdateAPIView,
     UserDestroyAPIView,
     PaymentListAPIView,
+    PaymentCreateAPIView,
+    PaymentStatusAPIView,
 )
 
 app_name = UsersConfig.name
@@ -25,6 +27,8 @@ urlpatterns = [
     path('users/update/<int:pk>/', UserUpdateAPIView.as_view(), name='user-update'),
     path('users/delete/<int:pk>/', UserDestroyAPIView.as_view(), name='user-delete'),
 
-    # Платежи
+    # Платежи и Stripe
     path('payments/', PaymentListAPIView.as_view(), name='payment-list'),
+    path('payments/create/', PaymentCreateAPIView.as_view(), name='payment-create'),
+    path('payments/status/<str:session_id>/', PaymentStatusAPIView.as_view(), name='payment-status'),
 ]
