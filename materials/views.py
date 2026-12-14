@@ -12,6 +12,10 @@ from users.permissions import IsModer, IsOwner
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 
+from datetime import timedelta
+from django.utils import timezone
+from materials.tasks import send_course_update_email
+
 class CourseViewSet(viewsets.ModelViewSet):
     serializer_class = CourseSerializer
     queryset = Course.objects.all()
@@ -36,6 +40,14 @@ class CourseViewSet(viewsets.ModelViewSet):
             else:
                 self.permission_classes = (IsOwner,)
         return super().get_permissions()
+    
+    def perform_update(self, serializer):
+        previous_updated_at = serializer.instance.updated_at
+        course = serializer.save()
+
+        if not previous_updated_at or (timezone.now() - previous_updated_at) > timedelta(hours=4):
+            send_course_update_email.delay(course.id)
+
 
 
 class LessonCreateAPIView(generics.CreateAPIView):
